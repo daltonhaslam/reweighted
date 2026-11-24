@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reweighted social card</title>
+<link rel="icon" href="data:,">
+<!-- The link-preview image, 1200 x 630: the national finding, with no hospital on it. It loads ../site/, so serve
+     the repo root (npm start serves only site/), then render it to site/og.png. From the repo root:
+     python3 -m http.server 4328
+     node tools/shot.mjs http://localhost:4328/tools/og.html site/og.png 1200 630 --wait=1500
+     Every figure comes from site/data/ through report.js, so a data rebuild only needs a re-render. -->
+<link rel="stylesheet" href="../site/css/site.css">
+<style>
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #fff; }
+  .card { position: relative; width: 1200px; height: 630px; overflow: hidden; }
+  .left { position: absolute; left: 60px; top: 52px; width: 450px; }
+  .brand { display: block; font: 600 48px/1 var(--head); letter-spacing: -.01em; }
+  .tag { margin: 12px 0 0; font-size: 21px; line-height: 1.3; color: var(--ink-2); }
+  .band { margin-top: 34px; background: var(--band); border-top: 3px solid var(--band-edge); padding: 22px 26px 24px; }
+  .fig { font: 500 104px/1 var(--head); letter-spacing: -.02em; margin: 0; }
+  .say { margin: 12px 0 0; font-size: 22px; line-height: 1.35; }
+  .say b { font-weight: 700; }
+  .url { position: absolute; left: 60px; bottom: 46px; width: 450px; margin: 0; font-size: 21px; line-height: 1.35; color: var(--ink-2); }
+  .url b { color: var(--ink); font-weight: 700; }
+  .right { position: absolute; left: 556px; top: 40px; width: 610px; }
+  .cap { margin: 0 0 10px 58px; font: 500 23px/1.25 var(--head); white-space: nowrap; }
+  svg { display: block; font-family: var(--text); }
+  .tick text { font-size: 15px; fill: var(--ink-3); }
+  .grid line { stroke: var(--rule); }
+  .zero { stroke: var(--ink-2); stroke-width: 1.2; }
+  .axis-title { font-size: 15px; fill: var(--ink-2); }
+  .wash-label { font-size: 16px; }
+  .pivot { fill: var(--ink); stroke: #fff; stroke-width: 2; }
+  .note { font-size: 17px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="left">
+    <span class="brand">Reweighted</span>
+    <p class="tag">The FY2027 MS-DRG weight reset, hospital by hospital</p>
+    <div class="band">
+      <p class="fig" id="fig"></p>
+      <p class="say" id="say"></p>
+    </div>
+  </div>
+  <p class="url" id="url"></p>
+  <div class="right">
+    <p class="cap">Heavier case mixes tended to gain, lighter ones to lose</p>
+    <div id="chart"></div>
+  </div>
+</div>
+<script type="module">
+  import { load, national } from "../site/js/report.js";
+  import { frame, fitPath, plotted } from "../site/js/scatter.js";
+  import { int, fix, pct } from "../site/js/fmt.js";
+  import { SITE_URL } from "../site/js/config.js";
+  await load();
+  const N = national, T = N.tilt;
+  document.getElementById("fig").textContent = pct(N.median);
+  document.getElementById("say").innerHTML = `is the median hospital's change in case mix index from the FY2027 MS-DRG update. <b>${int(N.fell)} of ${int(N.hospitals)}</b> hospitals come out lower.`;
+  document.getElementById("url").innerHTML = `Any hospital's own figure, DRGs and severity steps: <b>${new URL(SITE_URL).host}</b>`;
+
+  // the site's scatter, simplified: its scales, dots and fitted line (scatter.js's frame, plotted and fitPath) at
+  // this card's size, with this year's line only
+  const W = 610, H = 540, m = { l: 58, r: 8, t: 6, b: 50 }, f = frame(W, H, m);
+  const { sx, sy, z, right, bottom } = f, r1 = (v) => v.toFixed(1);
+  const dots = plotted();
+  let s = `<rect x="${m.l}" y="${m.t}" width="${right - m.l}" height="${r1(z - m.t)}" class="wash-up"/>` +
+    `<rect x="${m.l}" y="${r1(z)}" width="${right - m.l}" height="${r1(bottom - z)}" class="wash-dn"/><g class="grid">`;
+  let ticks = "";
+  for (let p = -3; p <= 4; p++) {
+    const y = r1(sy(p / 100));
+    if (p) s += `<line x1="${m.l}" x2="${right}" y1="${y}" y2="${y}"/>`;
+    ticks += `<text x="${m.l - 8}" y="${+y + 5}" text-anchor="end">${p ? pct(p / 100, 0) : "0"}</text>`;
+  }
+  for (const v of [0.75, 1, 1.5, 2, 3, 5]) {
+    const x = r1(sx(v));
+    s += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${bottom}"/>`;
+    ticks += `<text x="${x}" y="${bottom + 20}" text-anchor="middle">${v}</text>`;
+  }
+  s += `</g><g class="tick">${ticks}</g><line x1="${m.l}" x2="${right}" y1="${r1(z)}" y2="${r1(z)}" class="zero"/>`;
+  s += `<g class="dots">${dots.map((h) => `<circle cx="${r1(sx(h.cmi26))}" cy="${r1(sy(h.cmsPct))}" r="2.4"/>`).join("")}</g>`;
+  s += `<path d="${fitPath(T, f)}" class="fit" style="stroke-width:2.5"/>`;
+  const px = sx(T.pivot);
+  s += `<circle cx="${r1(px)}" cy="${r1(z)}" r="5" class="pivot"/>`;
+  s += `<text x="${r1(px + 12)}" y="${r1(z + 30)}" class="note">Crosses zero near CMI ${fix(T.pivot, 2)}</text>`;
+  s += `<text x="${m.l + 12}" y="${m.t + 24}" class="wash-label">${int(N.rose)} rose</text>`;
+  s += `<text x="${m.l + 12}" y="${bottom - 12}" class="wash-label">${int(N.fell)} fell</text>`;
+  s += `<text x="${(m.l + right) / 2}" y="${H - 8}" class="axis-title" text-anchor="middle">FY2026 case mix index (log scale)</text>`;
+  s += `<text transform="translate(14 ${(m.t + bottom) / 2}) rotate(-90)" class="axis-title" text-anchor="middle">Change in CMI at the reset</text>`;
+  document.getElementById("chart").innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`;
+  await document.fonts.ready;
+  document.body.dataset.ready = "1";
+</script>
+</body>
+</html>

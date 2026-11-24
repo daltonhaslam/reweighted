@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reweighted: the FY2027 MS-DRG reset, hospital by hospital</title>
+<meta name="description" content="For any hospital: how much of its FY2027 case mix index change is CMS's new MS-DRG version, what it is worth, which DRGs drove it, and what each severity step is worth now.">
+<link rel="canonical" href="https://reweighted.vercel.app/">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Reweighted">
+<meta property="og:title" content="Reweighted: the FY2027 MS-DRG reset, hospital by hospital">
+<meta property="og:description" content="Pick any hospital and see how CMS's FY2027 MS-DRG update moves its case mix index on the same claims, which DRGs drive it and what each severity step is worth.">
+<meta property="og:url" content="https://reweighted.vercel.app/">
+<meta property="og:image" content="https://reweighted.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Reweighted: the median hospital's case mix index moves −0.33% under CMS's FY2027 MS-DRG update, and 2,354 of 3,075 hospitals come out lower. A scatter of every hospital shows heavier case mixes tended to gain and lighter ones to lose, the fitted line crossing zero near CMI 1.91.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reweighted: the FY2027 MS-DRG reset, hospital by hospital">
+<meta name="twitter:description" content="How CMS's FY2027 MS-DRG update moves any hospital's case mix index on the same claims.">
+<meta name="twitter:image" content="https://reweighted.vercel.app/og.png">
+<meta name="twitter:image:alt" content="Reweighted: the median hospital's case mix index moves −0.33% under CMS's FY2027 MS-DRG update, and 2,354 of 3,075 hospitals come out lower. A scatter of every hospital shows heavier case mixes tended to gain and lighter ones to lose, the fitted line crossing zero near CMI 1.91.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/karla-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/spectral-500-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script defer src="js/va.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brandblock">
+      <a class="brand" id="brand" href="./">Reweighted</a>
+      <span class="tagline">The FY2027 MS-DRG weight reset, hospital by hospital</span>
+      <p class="byline">Built by <a href="https://www.linkedin.com/in/dalton-haslam">Dalton Haslam, MD, MBA</a></p>
+    </div>
+    <div class="search" role="search">
+      <label for="q" class="vh">Find a hospital</label>
+      <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Find a hospital by name or town"
+        role="combobox" aria-expanded="false" aria-controls="ql" aria-autocomplete="list">
+      <ul id="ql" role="listbox" aria-label="Matching hospitals" hidden></ul>
+    </div>
+    <nav class="picks" aria-label="Example hospitals">
+      <a data-pick data-ccn="370100" href="?h=370100">Choctaw Memorial</a>
+      <a data-pick data-ccn="220071" href="?h=220071">Mass General</a>
+      <a data-pick data-ccn="" href="./" class="pick-nat">National</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p id="notfound" class="notfound" role="status" hidden></p>
+    <div class="meet">
+      <section class="p p-head" id="answer" aria-label="Headline" aria-live="polite"></section>
+      <section class="p p-mov" id="movers" aria-label="DRGs that moved it"></section>
+      <section class="p p-steps" id="steps" aria-label="Severity steps"></section>
+    </div>
+  </div>
+
+  <section class="wrap sect" id="s-ladders" aria-labelledby="lad-h"></section>
+
+  <section class="wrap sect" id="s-movers" aria-labelledby="mov-h"></section>
+
+  <section class="wrap sect" id="timeline" aria-labelledby="oct-h">
+    <div class="sect-h">
+      <h2 id="oct-h">October after October</h2>
+      <p class="dek">Every October a new MS-DRG version takes effect. CMS measures each one the same way: one year of claims, priced under the outgoing version and then the incoming one.</p>
+    </div>
+    <div class="tl" id="tl"></div>
+    <div id="oct-body"></div>
+  </section>
+
+  <section class="wrap sect" id="country" aria-labelledby="cty-h">
+    <div class="sect-h">
+      <h2 id="cty-h">Across the country</h2>
+      <p class="dek">Every dot is a hospital: its FY2025 Medicare claims, priced by CMS under last year's MS-DRGs and this year's. Click or tap a dot to choose it.</p>
+    </div>
+    <div class="cty">
+      <figure class="tilt">
+        <div class="chart" id="chart"></div>
+        <div class="tip" id="tip" aria-hidden="true" hidden></div>
+        <figcaption id="cap"></figcaption>
+      </figure>
+      <div class="cty-side" id="cty-side"></div>
+    </div>
+  </section>
+
+  <section class="wrap sect" id="s-paste" aria-labelledby="paste-h">
+    <div class="sect-h">
+      <h2 id="paste-h">Price your own discharges</h2>
+      <p class="dek">One MS-DRG and its case count per line, from a spreadsheet or a coding report. It prices the mix in this browser under the FY2026 and FY2027 tables; nothing is sent anywhere.</p>
+    </div>
+    <div class="paste">
+      <div class="paste-in">
+        <label for="mix">DRG and case count, one pair per line</label>
+        <p class="paste-hint" id="mix-hint">Copy the DRG and case-count columns from Excel and paste them here. A header row is fine, and a DRG on two lines is added up.</p>
+        <textarea id="mix" rows="8" spellcheck="false" aria-describedby="mix-hint" placeholder="291 120&#10;871 90&#10;193 40"></textarea>
+        <div class="btnrow">
+          <button type="button" class="btn" id="price">Price this mix</button>
+          <button type="button" class="btn-line" id="sample">Use the sample mix</button>
+        </div>
+      </div>
+      <div class="pres" id="pres" aria-live="polite"><p class="quiet">The case mix index under each table, the DRGs that moved it and the severity ladders for your families appear here.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap sect" id="s-drgs" aria-labelledby="drg-h">
+    <div class="sect-h">
+      <h2 id="drg-h">Every MS-DRG, both tables</h2>
+      <p class="dek">Search by number or words. Open a row for its severity family's ladder. Cases are CMS's national count of FY2025 Medicare claims grouped under the FY2027 MS-DRGs. A DRG deleted for FY2027 shows its count under the FY2026 MS-DRGs. A DRG with no claims in either count, such as a retired or newborn DRG, shows 0. ≈ marks a figure CMS did not publish for that DRG and year, usually because the DRG is in only one of the two tables. Open the row to see how it was estimated.</p>
+    </div>
+    <div class="dtools">
+      <label for="dq" class="vh">Search DRGs</label>
+      <input id="dq" type="search" spellcheck="false" autocomplete="off" placeholder="871 or heart failure">
+      <span class="quiet" id="dn" aria-live="polite"></span>
+    </div>
+    <div class="tscroll table-wrap" role="region" aria-label="Every MS-DRG under both tables" tabindex="0">
+      <table class="dt" id="dt">
+        <thead><tr><th scope="col" class="l">DRG</th><th scope="col" class="l">Title</th><th scope="col">FY2026 weight</th><th scope="col">GMLOS</th><th scope="col" class="gut">Change</th><th scope="col">FY2027 weight</th><th scope="col">GMLOS</th><th scope="col">FY2025 Medicare cases</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="quiet" id="dmore"></p>
+  </section>
+
+  <section class="wrap sect" id="sources" aria-labelledby="src-h">
+    <div class="sect-h"><h2 id="src-h">Sources and limits</h2></div>
+    <div class="src">
+      <p>Each hospital's percent is CMS's own, from the FY2027 IPPS final rule impact file: its FY2025 Medicare claims grouped and priced under the FY2026 MS-DRG version, then under FY2027's. Patients and coding are held still, so the change belongs to CMS's FY2027 MS-DRG update. Last October's figures come from the FY2026 impact file, measured the same way on FY2024 claims.</p>
+      <p>Everything here is a what-if on a fixed set of claims, not a forecast of any hospital's case mix index, because patients, documentation and coding all move too. Only Medicare fee-for-service claims are in these files; Medicare Advantage and commercial cases are not. Relative weights are renormalized every year so that total payment holds level, which means a lighter weight is not by itself a lower payment.</p>
+      <p>The DRG lists and severity ladders use a thinner source, CMS's Medicare Inpatient Hospitals by Provider and Service for calendar 2024. Those discharges were grouped under the MS-DRG versions in force at the time, and CMS withholds any DRG with fewer than 11 discharges at a hospital. Rare, heavy DRGs go missing first, so a hospital's DRG list usually prices below its full index and can disagree with CMS's figure. How well the list explains CMS's figure is the worst of three checks. It is close when the list's percent lands within 0.10 percentage points of CMS's, the file shows at least half of the hospital's 2024 discharges, and at FY2026 weights the list prices within 6% of CMS's index for the hospital on FY2024 claims. It is partial within 0.30 percentage points, a quarter of discharges and 15%, and loose beyond any of those.</p>
+      <p>DRGs added, deleted or restructured for FY2027 have a published weight in only one of the two tables. The missing one is estimated from how the DRG family's national average weight moved on CMS's same-claims counts (the FY2027 AOR/BOR file), and it is marked ≈ wherever it appears.</p>
+      <p>A severity step is the weight one tier of a base DRG carries over the tier below it. The steps show only what each table pays for a tier; which tier a case lands in depends on the conditions documented and coded for it.</p>
+      <p>Dollar figures multiply a hospital's change in CMI points by its FY2025 Medicare cases and its wage-adjusted FY2027 federal rate, operating plus capital. That is base payment before IME, DSH, outliers and other add-ons, and before transfer adjustments: an estimate, not a payment forecast.</p>
+      <p>Every figure comes from these CMS files, retrieved November 21, 2026:</p>
+      <ul>
+        <li><a href="https://www.cms.gov/files/zip/fy2027-ipps-fr-table-5.zip">FY2027 IPPS final rule and correction notice, Table 5</a>: MS-DRG v44 weights and GMLOS</li>
+        <li><a href="https://www.cms.gov/files/zip/fy2026-ipps-fr-table-5.zip">FY2026 IPPS final rule, Table 5</a>: MS-DRG v43 weights and GMLOS</li>
+        <li><a href="https://www.cms.gov/files/zip/fy2027-ipps-fr-impact-file.zip">FY2027 final rule impact file</a>: each hospital's case mix index on FY2025 claims under v43 and v44</li>
+        <li><a href="https://www.cms.gov/files/zip/fy2026-ipps-fr-impact-file.zip">FY2026 final rule impact file</a>: last October's reset, on FY2024 claims</li>
+        <li><a href="https://data.cms.gov/sites/default/files/2026-04/828defb5-c9e6-4442-8c1b-f27bc0799daf/MUP_INP_RY26_P03_V10_DY24_PrvSvc.CSV">Medicare Inpatient Hospitals by Provider and Service, CY2024</a>: discharges by hospital and MS-DRG</li>
+        <li><a href="https://data.cms.gov/sites/default/files/2026-04/d9525c59-002b-45b3-af22-c81061a62dcd/mup_inp_ry26_p04_v10_dy24_prv.csv">Medicare Inpatient Hospitals by Provider, CY2024</a>: each hospital's total discharges</li>
+        <li><a href="https://www.cms.gov/files/zip/fy2027-ipps-fr-aor-bor.zip">FY2027 AOR/BOR file</a>: national cases per MS-DRG under v43 and v44</li>
+        <li><a href="https://www.cms.gov/files/zip/fy2026-ipps-fr-aor-bor.zip">FY2026 AOR/BOR file</a> and <a href="https://www.cms.gov/files/zip/fy-2025-ipps-final-aor/bor-file.zip">FY2025 AOR/BOR file</a>: the same counts for the two earlier tables</li>
+        <li><a href="https://www.cms.gov/files/zip/fy2027-ipps-fr-case-mix-index.zip">FY2027</a> and <a href="https://www.cms.gov/files/zip/fy2026-ipps-fr-case-mix-index.zip">FY2026 case mix index files</a>: billed case mix index by hospital</li>
+        <li><a href="https://www.cms.gov/files/zip/fy-2025-ipps-final-rule-table-5.zip">FY2025</a> and <a href="https://www.cms.gov/files/zip/fy2024-ipps-fr-table-5.zip">FY2024 Table 5</a>: weights for spinal-fusion DRGs retired before FY2026</li>
+        <li><a href="https://www.cms.gov/files/zip/fy2027-ipps-fr-table-1a-1e.zip">FY2027 Tables 1A to 1E</a>: the national standardized amounts and capital rate behind the dollar figures</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p><span class="foot-i">Built by <a href="https://www.linkedin.com/in/dalton-haslam">Dalton Haslam, MD, MBA</a></span><span class="foot-i">Built with Claude Code</span></p>
+  <p><a class="foot-i" href="https://paidandpenalized.org">More Medicare payment explainers</a><a class="foot-i" id="feedback" href="https://docs.google.com/forms/d/e/1FAIpQLSekdB41siZs44_4gLNBGD2OqalK2TGNk7o8Q0bHl20ggYBy_Q/viewform?entry.2047320042=Reweighted&amp;entry.1326474028=https%3A%2F%2Freweighted.vercel.app">Send feedback</a></p>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

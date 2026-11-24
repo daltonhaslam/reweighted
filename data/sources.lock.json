@@ -1,0 +1,72 @@
+{
+ "aor_fy2025": {
+  "bytes": 11213873,
+  "retrieved": "2026-11-21",
+  "sha256": "2018e93671bc38c94863286a8c111ef8de68ad59735747410e3c4ad3ac40860d"
+ },
+ "aor_fy2026": {
+  "bytes": 2121446,
+  "retrieved": "2026-11-21",
+  "sha256": "05b0d6528ebe2c1e5bfeb068b3bf9413d3f9ce53c1df1f91e297c12e251524d2"
+ },
+ "aor_fy2027": {
+  "bytes": 4166431,
+  "retrieved": "2026-11-21",
+  "sha256": "efec227db4eb1568442c96da74802348dfa75c6fc38331359b71bb88b2454f93"
+ },
+ "cmi_fy2026": {
+  "bytes": 185709,
+  "retrieved": "2026-11-21",
+  "sha256": "a4802c5026a717808760971e37ba08f894cec68a930a2dbf536372aceb61968c"
+ },
+ "cmi_fy2027": {
+  "bytes": 293294,
+  "retrieved": "2026-11-21",
+  "sha256": "acd8020831139517e41681ccd5997e3ff08d96277f7745a1513bec9b2236aaad"
+ },
+ "impact_fy2026": {
+  "bytes": 1626305,
+  "retrieved": "2026-11-21",
+  "sha256": "c19ae04778a7018fcb626692bb6fc9e5ddb29b6f73c2256727f7299fd9df9150"
+ },
+ "impact_fy2027": {
+  "bytes": 2961688,
+  "retrieved": "2026-11-21",
+  "sha256": "6e51b1015b6c5c9320a3cb3a086450787f8fef3723d5cc382f6aa64b2c716f17"
+ },
+ "prv_2024": {
+  "bytes": 1783618,
+  "retrieved": "2026-11-21",
+  "sha256": "c8c556451429e3517efa4dd2c7cc9b707b2344af42ff96c284221ad1062dc705"
+ },
+ "prvsvc_2024": {
+  "bytes": 37976130,
+  "retrieved": "2026-11-21",
+  "sha256": "2ab6da15be4cd47c4ecc05e0f54545e4493ee4eea58df626d1aa2e6b19b65e0d"
+ },
+ "t1_fy2027": {
+  "bytes": 19779,
+  "retrieved": "2026-11-21",
+  "sha256": "70a89efeeea4f8430ed8e8a1c50d40c4fab3a839e6a2358763835688c448d12c"
+ },
+ "t5_fy2024": {
+  "bytes": 81966,
+  "retrieved": "2026-11-21",
+  "sha256": "090b0c9d3b4f2565cea62cb858b0c913e53131458adb11c0d5691238e3b3923c"
+ },
+ "t5_fy2025": {
+  "bytes": 146382,
+  "retrieved": "2026-11-21",
+  "sha256": "d5e0a0bd231412e1828ee3d1629cc1da2c0731b93fad1585a1aaa3ade9f798ed"
+ },
+ "t5_fy2026": {
+  "bytes": 83328,
+  "retrieved": "2026-11-21",
+  "sha256": "14dba6b8f06ab8191302280b80231c38c27baf35cff455d4e8888d1cd37ee81a"
+ },
+ "t5_fy2027": {
+  "bytes": 147208,
+  "retrieved": "2026-11-21",
+  "sha256": "3b43654767907b1c3fa64b5ea685c5669e4623ceb2c4a1fa488af640d1dc06d4"
+ }
+}

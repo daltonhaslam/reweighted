@@ -1,0 +1,10 @@
+.work/
+data/raw/
+.project-status
+node_modules/
+.claude/
+.vercel/
+__pycache__/
+*.pyc
+.DS_Store
+local/
