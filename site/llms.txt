@@ -1,6 +1,6 @@
 # Reweighted
 
-> Reweighted shows, for each U.S. hospital, how much of its FY2027 case mix index change comes from CMS's new MS-DRG version, with the same FY2025 Medicare claims priced under both years' tables, what that is worth in base payment, and which DRGs drove it. It covers 3,114 hospitals; 3,075 have a figure in CMS's FY2027 IPPS final rule impact file, and the other 39 appear only in CMS's Medicare Inpatient Hospitals by Provider file and show n/a, in every state, the District of Columbia and territory in the data. Data year: FY2027.
+> Reweighted shows, for each U.S. hospital, how much of its FY2027 case mix index change comes from CMS's new MS-DRG version, with the same FY2025 Medicare claims priced under both years' tables, what that is worth in base payment, and which DRGs drove it. It covers 3,114 hospitals in every state, the District of Columbia and each territory in the data; 3,075 have a figure in CMS's FY2027 IPPS final rule impact file, and the other 39 appear only in CMS's Medicare Inpatient Hospitals by Provider file and show n/a. Data year: FY2027.
 
 ## Key pages
 

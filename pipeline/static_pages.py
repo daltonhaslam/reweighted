@@ -170,9 +170,10 @@ def coverage_note(hospitals):
     """How many hospitals have a CMS impact-file figure, and why the rest show n/a, computed from the data."""
     n = len(hospitals)
     fig = sum(1 for h in hospitals if h.get("cmi43") and h.get("cmi44"))
+    lead = f"{n:,} hospitals in every state, the District of Columbia and each territory in the data"
     if fig == n:
-        return f"{n:,} hospitals, each with a CMS figure"
-    return (f"{n:,} hospitals; {fig:,} have a figure in CMS's {SOURCE_NAME}, and the other {n - fig:,} appear only in "
+        return f"{lead}, each with a CMS figure"
+    return (f"{lead}; {fig:,} have a figure in CMS's {SOURCE_NAME}, and the other {n - fig:,} appear only in "
             f"CMS's Medicare Inpatient Hospitals by Provider file and show {NO_DATA}")
 
 
@@ -282,7 +283,7 @@ def index_page(groups, hospitals):
         for c, r in sorted(groups.items(), key=lambda kv: (state_name(kv[0]).casefold(), kv[0])))
     h1 = f"Every state: {SUBJECT}, hospital by hospital"
     body = f"""  <h1 class="hosp">{esc(h1)}</h1>
-  <p class="dek">One table per state, territory and the District of Columbia, listing {esc(coverage_note(hospitals))}. Each hospital links to its full report. <a href="/">Interactive view</a></p>
+  <p class="dek">One table per state, territory and the District of Columbia. It covers {esc(coverage_note(hospitals))}. Each hospital links to its full report. <a href="/">Interactive view</a></p>
   <div class="rows" role="list" aria-label="States and territories, with hospital counts">
 {items}
   </div>"""
@@ -332,8 +333,7 @@ def write_llms(out_dir, hospitals=None, state_paths=None):
         f"# {SITE_NAME}", "",
         f"> {SITE_NAME} shows, for each U.S. hospital, how much of its {DATA_YEAR} case mix index "
         f"change comes from CMS's new MS-DRG version, with the same FY2025 Medicare claims priced under both years' "
-        f"tables, what that is worth in base payment, and which DRGs drove it. It covers {coverage_note(hospitals)}, "
-        f"in every state, the District of Columbia and territory in the data. Data year: {DATA_YEAR}.", "",
+        f"tables, what that is worth in base payment, and which DRGs drove it. It covers {coverage_note(hospitals)}. Data year: {DATA_YEAR}.", "",
         "## Key pages", "",
         f"- [{SITE_NAME}]({SITE_URL}/): interactive view; search any hospital, or open one with ?h=<CMS number>",
         f"- [Hospitals by state]({SITE_URL}/state): one table per state with every hospital's case mix index change",
