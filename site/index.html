@@ -27,6 +27,30 @@
 <link rel="stylesheet" href="css/site.css">
 <script defer src="js/va.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "name": "Reweighted",
+   "url": "https://reweighted.vercel.app/",
+   "description": "For any hospital: how much of its FY2027 case mix index change is CMS's new MS-DRG version, what it is worth, which DRGs drove it, and what each severity step is worth now.",
+   "creator": {"@type": "Person", "name": "Dalton Haslam"}
+  },
+  {
+   "@type": "Dataset",
+   "name": "Hospitals: FY2027 MS-DRG reset, case mix index change",
+   "description": "Each hospital's case mix index on FY2025 Medicare claims priced under CMS's FY2026 and FY2027 MS-DRG versions, the change between them, and the base payment at stake.",
+   "url": "https://reweighted.vercel.app/",
+   "creator": {"@type": "Person", "name": "Dalton Haslam"},
+   "isBasedOn": "https://www.cms.gov/files/zip/fy2027-ipps-fr-impact-file.zip",
+   "temporalCoverage": "2026-10-01/2027-09-30",
+   "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://reweighted.vercel.app/data/hospitals.json"}]
+  }
+ ]
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

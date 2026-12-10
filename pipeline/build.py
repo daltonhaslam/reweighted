@@ -15,6 +15,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import cms  # noqa: E402
+from static_pages import write_all as write_static_pages, write_state_pages, write_sitemap, write_llms  # noqa: E402,F401
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "site" / "data"
@@ -312,6 +313,7 @@ def main():
         old.unlink()
     for prefix, block in shards.items():
         dump(OUT / "mix" / (prefix + ".json"), block)
+    write_static_pages([dict(zip(cols, row)) for row in hospitals])
     print("drgs %d, hospitals %d (with mix %d), shards %d" % (len(drgs), len(hospitals), len(s["mix"]), len(shards)))
     return s, drgs, hospitals, national
 
