@@ -190,8 +190,12 @@ def site_file(url):
 
 def test_committed_output_is_current(tmp_path):
     sp.write_all(None, tmp_path)
-    for f in ("robots.txt", "sitemap.xml", "llms.txt", "state/index.html", "state/va/index.html"):
-        assert (tmp_path / f).read_bytes() == (SITE / f).read_bytes(), f + " is stale: run python3 -I pipeline/static_pages.py"
+    fresh = sorted(f.relative_to(tmp_path) for f in tmp_path.rglob("*") if f.is_file())
+    assert len(fresh) > 50
+    for f in fresh:
+        assert (tmp_path / f).read_bytes() == (SITE / f).read_bytes(), f"{f} is stale: run python3 -I pipeline/static_pages.py"
+    committed = {f.relative_to(SITE) for f in [SITE / "robots.txt", SITE / "sitemap.xml", SITE / "llms.txt", *(SITE / "state").rglob("*.html")]}
+    assert committed == set(fresh), "committed state/ files differ from the generated set"
 
 
 def test_llms_txt_shape_and_links_resolve():

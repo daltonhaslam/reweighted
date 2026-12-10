@@ -243,7 +243,7 @@ def state_page(code, rows):
         cells = headline(h)
         tds = [f'<td class="l">{esc(h["ccn"])}</td>',
                f'<td class="l t"><a href="/?h={esc(h["ccn"])}">{esc(h["name"])}</a></td>',
-               f'<td class="l">{esc(h.get("city") or "")}</td>']
+               f'<td class="l">{esc(h.get("city") or NO_DATA)}</td>']
         tds += [f'<td class="{c}">{esc(v)}</td>' for v, (_, c) in zip(cells, COLUMNS[3:])]
         trs.append("<tr>" + "".join(tds) + "</tr>")
     body = f"""  <h1 class="hosp">{esc(h1)}</h1>
@@ -268,16 +268,16 @@ def state_page(code, rows):
 
 def index_page(groups):
     items = "\n".join(
-        f'    <li><a href="{state_path(c)}">{esc(state_name(c))}</a> <span class="quiet">({len(r)})</span></li>'
+        f'    <div class="row" role="listitem"><a class="k" href="{state_path(c)}">{esc(state_name(c))}</a><span class="v">{len(r)}</span></div>'
         for c, r in sorted(groups.items(), key=lambda kv: (state_name(kv[0]).casefold(), kv[0])))
     h1 = f"Every state: {SUBJECT}, hospital by hospital"
     body = f"""  <h1 class="hosp">{esc(h1)}</h1>
   <p class="dek">One table per state, territory and the District of Columbia, listing every hospital in the CMS {esc(SOURCE_NAME)}. Each hospital links to its full report. <a href="/">Interactive view</a></p>
-  <ul class="states">
+  <div class="rows" role="list" aria-label="States and territories, with hospital counts">
 {items}
-  </ul>"""
+  </div>"""
     url = SITE_URL + "/state"
-    desc = f"State-by-state tables of how CMS's FY2027 MS-DRG update moves each hospital's case mix index."
+    desc = "State-by-state tables of how CMS's FY2027 MS-DRG update moves each hospital's case mix index."
     ld = dataset(f"Hospitals by state: {DATA_YEAR} MS-DRG reset", desc, url)
     return page(f"{h1} | {SITE_NAME}", desc, url, body, ld)
 
