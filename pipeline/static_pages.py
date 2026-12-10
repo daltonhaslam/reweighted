@@ -166,6 +166,16 @@ def group_by_state(hospitals):
     return {st: sorted(rows, key=lambda h: (h["name"].casefold(), h["ccn"])) for st, rows in sorted(by.items())}
 
 
+def coverage_note(hospitals):
+    """How many hospitals have a CMS impact-file figure, and why the rest show n/a, computed from the data."""
+    n = len(hospitals)
+    fig = sum(1 for h in hospitals if h.get("cmi43") and h.get("cmi44"))
+    if fig == n:
+        return f"{n:,} hospitals, each with a CMS figure"
+    return (f"{n:,} hospitals; {fig:,} have a figure in CMS's {SOURCE_NAME}, and the other {n - fig:,} appear only in "
+            f"CMS's Medicare Inpatient Hospitals by Provider file and show {NO_DATA}")
+
+
 def state_path(code):
     return "/state/" + code.lower()
 
@@ -266,13 +276,13 @@ def state_page(code, rows):
     return page(f"{h1} | {SITE_NAME}", desc, url, body, ld)
 
 
-def index_page(groups):
+def index_page(groups, hospitals):
     items = "\n".join(
         f'    <div class="row" role="listitem"><a class="k" href="{state_path(c)}">{esc(state_name(c))}</a><span class="v">{len(r)}</span></div>'
         for c, r in sorted(groups.items(), key=lambda kv: (state_name(kv[0]).casefold(), kv[0])))
     h1 = f"Every state: {SUBJECT}, hospital by hospital"
     body = f"""  <h1 class="hosp">{esc(h1)}</h1>
-  <p class="dek">One table per state, territory and the District of Columbia, listing every hospital in the CMS {esc(SOURCE_NAME)}. Each hospital links to its full report. <a href="/">Interactive view</a></p>
+  <p class="dek">One table per state, territory and the District of Columbia, listing {esc(coverage_note(hospitals))}. Each hospital links to its full report. <a href="/">Interactive view</a></p>
   <div class="rows" role="list" aria-label="States and territories, with hospital counts">
 {items}
   </div>"""
@@ -293,7 +303,7 @@ def write_state_pages(hospitals, out_dir):
     """site/state/index.html plus site/state/<xx>/index.html per state present. Returns the URL paths written."""
     out = pathlib.Path(out_dir)
     groups = group_by_state(hospitals)
-    _write(out / "state" / "index.html", index_page(groups))
+    _write(out / "state" / "index.html", index_page(groups, hospitals))
     paths = ["/state"]
     for code, rows in groups.items():
         _write(out / "state" / code.lower() / "index.html", state_page(code, rows))
@@ -318,13 +328,12 @@ def write_llms(out_dir, hospitals=None, state_paths=None):
     hospitals = load_hospitals() if hospitals is None else hospitals
     groups = group_by_state(hospitals)
     state_paths = state_paths or [state_path(c) for c in groups]
-    with_fig = sum(1 for h in hospitals if h.get("cmi43") and h.get("cmi44"))
     lines = [
         f"# {SITE_NAME}", "",
-        f"> {SITE_NAME} shows, for each U.S. hospital in CMS's {SOURCE_NAME}, how much of its {DATA_YEAR} case mix index "
+        f"> {SITE_NAME} shows, for each U.S. hospital, how much of its {DATA_YEAR} case mix index "
         f"change comes from CMS's new MS-DRG version, with the same FY2025 Medicare claims priced under both years' "
-        f"tables, what that is worth in base payment, and which DRGs drove it. It covers {len(hospitals):,} hospitals "
-        f"in {len(groups)} states and territories; {with_fig:,} have a CMS figure. Data year: {DATA_YEAR}.", "",
+        f"tables, what that is worth in base payment, and which DRGs drove it. It covers {coverage_note(hospitals)}, "
+        f"in every state, the District of Columbia and territory in the data. Data year: {DATA_YEAR}.", "",
         "## Key pages", "",
         f"- [{SITE_NAME}]({SITE_URL}/): interactive view; search any hospital, or open one with ?h=<CMS number>",
         f"- [Hospitals by state]({SITE_URL}/state): one table per state with every hospital's case mix index change",
