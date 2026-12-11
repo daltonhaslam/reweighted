@@ -1,0 +1,77 @@
+# Reweighted
+
+> Reweighted shows, for each U.S. hospital, how much of its FY2027 case mix index change comes from CMS's new MS-DRG version, with the same FY2025 Medicare claims priced under both years' tables, what that is worth in base payment, and which DRGs drove it. It covers 3,114 hospitals in every state, the District of Columbia and each territory in the data; 3,075 have a figure in CMS's FY2027 IPPS final rule impact file, and the other 39 appear only in CMS's Medicare Inpatient Hospitals by Provider file and show n/a. Data year: FY2027.
+
+## Key pages
+
+- [Reweighted](https://reweighted.vercel.app/): interactive view; search any hospital, or open one with ?h=<CMS number>
+- [Hospitals by state](https://reweighted.vercel.app/state): one table per state with every hospital's case mix index change
+- [All hospitals as JSON](https://reweighted.vercel.app/data/hospitals.json): every hospital's figures; columns are named in the file's cols list
+
+## State tables
+
+- [Alabama](https://reweighted.vercel.app/state/al): 75 hospitals
+- [Alaska](https://reweighted.vercel.app/state/ak): 8 hospitals
+- [Arizona](https://reweighted.vercel.app/state/az): 65 hospitals
+- [Arkansas](https://reweighted.vercel.app/state/ar): 43 hospitals
+- [California](https://reweighted.vercel.app/state/ca): 276 hospitals
+- [Colorado](https://reweighted.vercel.app/state/co): 51 hospitals
+- [Connecticut](https://reweighted.vercel.app/state/ct): 26 hospitals
+- [Delaware](https://reweighted.vercel.app/state/de): 6 hospitals
+- [District of Columbia](https://reweighted.vercel.app/state/dc): 7 hospitals
+- [Florida](https://reweighted.vercel.app/state/fl): 168 hospitals
+- [Georgia](https://reweighted.vercel.app/state/ga): 96 hospitals
+- [Hawaii](https://reweighted.vercel.app/state/hi): 11 hospitals
+- [Idaho](https://reweighted.vercel.app/state/id): 16 hospitals
+- [Illinois](https://reweighted.vercel.app/state/il): 116 hospitals
+- [Indiana](https://reweighted.vercel.app/state/in): 82 hospitals
+- [Iowa](https://reweighted.vercel.app/state/ia): 30 hospitals
+- [Kansas](https://reweighted.vercel.app/state/ks): 44 hospitals
+- [Kentucky](https://reweighted.vercel.app/state/ky): 60 hospitals
+- [Louisiana](https://reweighted.vercel.app/state/la): 82 hospitals
+- [Maine](https://reweighted.vercel.app/state/me): 17 hospitals
+- [Maryland](https://reweighted.vercel.app/state/md): 44 hospitals
+- [Massachusetts](https://reweighted.vercel.app/state/ma): 54 hospitals
+- [Michigan](https://reweighted.vercel.app/state/mi): 90 hospitals
+- [Minnesota](https://reweighted.vercel.app/state/mn): 46 hospitals
+- [Mississippi](https://reweighted.vercel.app/state/ms): 56 hospitals
+- [Missouri](https://reweighted.vercel.app/state/mo): 63 hospitals
+- [Montana](https://reweighted.vercel.app/state/mt): 11 hospitals
+- [Nebraska](https://reweighted.vercel.app/state/ne): 25 hospitals
+- [Nevada](https://reweighted.vercel.app/state/nv): 22 hospitals
+- [New Hampshire](https://reweighted.vercel.app/state/nh): 13 hospitals
+- [New Jersey](https://reweighted.vercel.app/state/nj): 61 hospitals
+- [New Mexico](https://reweighted.vercel.app/state/nm): 25 hospitals
+- [New York](https://reweighted.vercel.app/state/ny): 126 hospitals
+- [North Carolina](https://reweighted.vercel.app/state/nc): 81 hospitals
+- [North Dakota](https://reweighted.vercel.app/state/nd): 7 hospitals
+- [Ohio](https://reweighted.vercel.app/state/oh): 119 hospitals
+- [Oklahoma](https://reweighted.vercel.app/state/ok): 75 hospitals
+- [Oregon](https://reweighted.vercel.app/state/or): 32 hospitals
+- [Pennsylvania](https://reweighted.vercel.app/state/pa): 133 hospitals
+- [Puerto Rico](https://reweighted.vercel.app/state/pr): 52 hospitals
+- [Rhode Island](https://reweighted.vercel.app/state/ri): 10 hospitals
+- [South Carolina](https://reweighted.vercel.app/state/sc): 52 hospitals
+- [South Dakota](https://reweighted.vercel.app/state/sd): 18 hospitals
+- [Tennessee](https://reweighted.vercel.app/state/tn): 78 hospitals
+- [Texas](https://reweighted.vercel.app/state/tx): 284 hospitals
+- [Utah](https://reweighted.vercel.app/state/ut): 32 hospitals
+- [Vermont](https://reweighted.vercel.app/state/vt): 6 hospitals
+- [Virginia](https://reweighted.vercel.app/state/va): 73 hospitals
+- [Washington](https://reweighted.vercel.app/state/wa): 46 hospitals
+- [West Virginia](https://reweighted.vercel.app/state/wv): 24 hospitals
+- [Wisconsin](https://reweighted.vercel.app/state/wi): 66 hospitals
+- [Wyoming](https://reweighted.vercel.app/state/wy): 11 hospitals
+
+## Primary sources (CMS)
+
+- [FY2027 final rule impact file](https://www.cms.gov/files/zip/fy2027-ipps-fr-impact-file.zip): each hospital's case mix index on FY2025 claims under MS-DRG v43 and v44
+- [FY2027 IPPS final rule, Table 5](https://www.cms.gov/files/zip/fy2027-ipps-fr-table-5.zip): MS-DRG v44 weights and GMLOS
+- [FY2026 IPPS final rule, Table 5](https://www.cms.gov/files/zip/fy2026-ipps-fr-table-5.zip): MS-DRG v43 weights and GMLOS
+- [FY2027 Tables 1A to 1E](https://www.cms.gov/files/zip/fy2027-ipps-fr-table-1a-1e.zip): the standardized amounts and capital rate behind the dollar figures
+- [Medicare Inpatient Hospitals by Provider, CY2024](https://data.cms.gov/sites/default/files/2026-04/d9525c59-002b-45b3-af22-c81061a62dcd/mup_inp_ry26_p04_v10_dy24_prv.csv): each hospital's total discharges
+
+## Cite and limits
+
+- How to cite: Reweighted, Dalton Haslam, MD, MBA, https://reweighted.vercel.app/, data FY2027
+- Not billing, legal or medical advice; not affiliated with CMS. Dollar figures are base-payment estimates on a fixed set of claims, not payment forecasts.
