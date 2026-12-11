@@ -97,3 +97,7 @@ Spectral (headings) and Karla (text), self-hosted from `@fontsource/spectral` an
 by `node tools/fonts.mjs`, which names the copies. `/fonts/*` is cached for a year as immutable, so a changed font file needs a new name:
 bump the `-v1` suffix in `tools/fonts.mjs` and update `site/css/site.css`, the preloads in `site/index.html` and `site/404.html`, and
 `site/fonts/LICENSE.txt`.
+
+## License
+
+MIT (see `LICENSE`), which covers the code. The data is public CMS data.

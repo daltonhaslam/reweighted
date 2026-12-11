@@ -37,6 +37,8 @@ SOURCES = [
 HOSPITALS_JSON = "/data/hospitals.json"
 NO_DATA = "n/a"  # the site's own "no data" mark (table.js)
 MINUS = "−"
+DISCLAIMER = ("Not billing, legal or medical advice; not affiliated with CMS. Dollar figures are base-payment "
+              "estimates on a fixed set of claims, not payment forecasts.")
 
 STATE_NAMES = {
     "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado",
@@ -238,6 +240,7 @@ def page(title, desc, canonical, body, ld):
 <footer class="wrap foot">
   <p><span class="foot-i">Built by <a href="{BYLINE_URL}">Dalton Haslam, MD, MBA</a></span><span class="foot-i">Built with Claude Code</span></p>
   <p><a class="foot-i" href="https://paidandpenalized.org">More Medicare payment explainers</a><a class="foot-i" href="https://docs.google.com/forms/d/e/1FAIpQLSekdB41siZs44_4gLNBGD2OqalK2TGNk7o8Q0bHl20ggYBy_Q/viewform?entry.2047320042=Reweighted&amp;entry.1326474028=https%3A%2F%2Freweighted.vercel.app">Send feedback</a></p>
+  <p class="foot-note">{DISCLAIMER}</p>
 </footer>
 </body>
 </html>
@@ -349,8 +352,7 @@ def write_llms(out_dir, hospitals=None, state_paths=None):
     lines += [f"- [{t}]({u}): {n}" for u, t, n in SOURCES]
     lines += ["", "## Cite and limits", "",
               f"- How to cite: {SITE_NAME}, {AUTHOR}, MD, MBA, {SITE_URL}/, data {DATA_YEAR}",
-              "- Not billing, legal or medical advice; not affiliated with CMS. Dollar figures are base-payment "
-              "estimates on a fixed set of claims, not payment forecasts.", ""]
+              f"- {DISCLAIMER}", ""]
     _write(pathlib.Path(out_dir) / "llms.txt", "\n".join(lines))
 
 

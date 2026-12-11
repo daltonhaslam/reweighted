@@ -221,3 +221,11 @@ def test_index_json_ld_parses():
     g = json.loads(t.ld[0])["@graph"]
     assert {n["@type"] for n in g} == {"WebSite", "Dataset"}
     assert next(n for n in g if n["@type"] == "WebSite")["creator"]["name"] == "Dalton Haslam"
+
+
+def test_every_footer_carries_the_disclaimer():
+    pages = [SITE / "index.html", SITE / "404.html", *sorted((SITE / "state").rglob("index.html"))]
+    assert len(pages) > 50
+    for f in pages:
+        assert sp.DISCLAIMER in f.read_text(encoding="utf-8"), f"{f} footer is missing the disclaimer"
+    assert sp.DISCLAIMER in (SITE / "llms.txt").read_text(encoding="utf-8")

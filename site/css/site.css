@@ -374,6 +374,7 @@ textarea:focus, #dq:focus { outline: 2px solid var(--ink); outline-offset: 1px; 
 .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; padding-block: 22px 34px; color: var(--ink-2); font-size: .92em;
   background: linear-gradient(var(--rule), var(--rule)) center top / calc(100% - 2 * var(--gutter)) 1px no-repeat; }
 .foot p { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.foot .foot-note { flex-basis: 100%; display: block; color: var(--ink-3); font-size: .95em; }
 
 /* ===================== 404 ===================== */
 .lost { padding-block: clamp(2.5rem, 8vw, 5rem) clamp(3rem, 10vw, 7rem); }
