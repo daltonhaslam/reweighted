@@ -75,9 +75,6 @@ export function hospitalRecords(file) {
   });
 }
 
-/** Dollars at stake: CMI points x Medicare cases x payment per unit of weight. */
-export const dollars = (cmiPoints, cases, rate) => cmiPoints * cases * rate;
-
 const NUM = /^(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/;   // any number, thousands commas allowed
 const SLASH = /(?<=[ \t])\/(?=[ \t])/;           // a slash with space on both sides (lookarounds, so a long run of spaces stays linear)
 const INT = /^(\d{1,3}(,\d{3})+|\d+)(\.0+)?$/;    // a whole number ("120", "1,201", "120.0")

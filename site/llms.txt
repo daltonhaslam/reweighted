@@ -69,6 +69,8 @@
 - [FY2027 IPPS final rule, Table 5](https://www.cms.gov/files/zip/fy2027-ipps-fr-table-5.zip): MS-DRG v44 weights and GMLOS
 - [FY2026 IPPS final rule, Table 5](https://www.cms.gov/files/zip/fy2026-ipps-fr-table-5.zip): MS-DRG v43 weights and GMLOS
 - [FY2027 Tables 1A to 1E](https://www.cms.gov/files/zip/fy2027-ipps-fr-table-1a-1e.zip): the standardized amounts and capital rate behind the dollar figures
+- [FY2027 IPPS final rule](https://www.federalregister.gov/d/2026-15833): Addendum II.A.4.a and III: the MS-DRG budget-neutrality factors
+- [FY2027 IPPS correction notice](https://www.federalregister.gov/d/2026-19946): item 17: the corrected operating budget-neutrality factors
 - [Medicare Inpatient Hospitals by Provider, CY2024](https://data.cms.gov/sites/default/files/2026-04/d9525c59-002b-45b3-af22-c81061a62dcd/mup_inp_ry26_p04_v10_dy24_prv.csv): each hospital's total discharges
 
 ## Cite and limits

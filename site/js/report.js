@@ -66,9 +66,6 @@ export function load(loader = fetchJson) {
   return p;
 }
 
-/** Dollars at stake as the headline prints them: printed CMI points x cases x printed rate (money.stake). */
-const atStake = (h) => stake(delta(h.cmi43, h.cmi44), h.bills, h.rate);
-
 /**
  * The national figures. all, rural, urban and lastYear are each a group in one shape, {n, fell, median}: how many
  * hospitals, how many came out lower, the median change (fmt.fellOf prints "2,354 of 3,075 (77%)"). all's three
@@ -78,13 +75,15 @@ function summarize(nat) {
   const withCms = hospitals.filter((h) => h.cmsPct !== null);
   const group = (a) => ({ n: a.length, fell: a.filter((h) => h.cmsPct < 0).length, median: quantile(a.map((h) => h.cmsPct).sort((x, y) => x - y), 0.5) });
   const all = group(withCms);
-  const losers = withCms.filter((h) => h.cmsPct < 0), gainers = withCms.filter((h) => h.cmsPct > 0);
-  const total = (a) => fsum(a.filter((h) => h.rate && h.bills).map(atStake));
+  const gainers = withCms.filter((h) => h.cmsPct > 0);
+  // Dollars as the headline prints them (money.stake); Maryland and hospitals without a rate have none.
+  const amounts = hospitals.map(stake).filter((x) => x !== null);
+  const down = amounts.filter((x) => x < 0), up = amounts.filter((x) => x > 0);
   const { of, ...lastYear } = nat.tilt_last_year;
   return {
     all, hospitals: all.n, fell: all.fell, rose: gainers.length, median: all.median,
     rural: group(withCms.filter((h) => h.rural)), urban: group(withCms.filter((h) => !h.rural)),
-    dollarsDown: total(losers), dollarsUp: total(gainers),
+    dollarsDown: fsum(down), dollarsUp: fsum(up), paidLess: down.length, paidMore: up.length,
     cases: nat.cases, cmi26: nat.cmi26, cmi27: nat.cmi27, g26: nat.g26, g27: nat.g27,
     drgs26: nat.drgs26, drgs27: nat.drgs27, weightsUp: nat.w_up, weightsDown: nat.w_down,
     gmlosUp: nat.g_up, gmlosDown: nat.g_down, newDrgs: nat.new27, deletedDrgs: nat.deleted27,
@@ -176,7 +175,7 @@ export async function hospital(ccn) {
   const cms = h.cmsPct === null ? null : {
     cmi26: h.cmi43, cmi27: h.cmi44, pct: ratio(h.cmi43, h.cmi44), points: delta(h.cmi43, h.cmi44), cases: h.bills, rate,
     factor: h.cmi43 / h.cmi44,                                   // multiply an FY 2027-weighted CMI by this to compare with FY 2026
-    dollars: rate && h.bills ? atStake(h) : null,                // CMI points x Medicare cases x base rate per unit of weight
+    dollars: stake(h),                                           // money.stake: transfer-adjusted, net of the budget-neutrality cut
   };
   const ly = lastYear[ccn];
   const lastReset = ly ? { cmi25: ly[0], cmi26: ly[1], pct: ratio(ly[0], ly[1]), points: delta(ly[0], ly[1]), cases: ly[2] } : null;

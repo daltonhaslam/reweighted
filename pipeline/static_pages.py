@@ -31,10 +31,17 @@ SOURCES = [
     ("https://www.cms.gov/files/zip/fy2027-ipps-fr-table-5.zip", "FY2027 IPPS final rule, Table 5", "MS-DRG v44 weights and GMLOS"),
     ("https://www.cms.gov/files/zip/fy2026-ipps-fr-table-5.zip", "FY2026 IPPS final rule, Table 5", "MS-DRG v43 weights and GMLOS"),
     ("https://www.cms.gov/files/zip/fy2027-ipps-fr-table-1a-1e.zip", "FY2027 Tables 1A to 1E", "the standardized amounts and capital rate behind the dollar figures"),
+    ("https://www.federalregister.gov/d/2026-15833", "FY2027 IPPS final rule", "Addendum II.A.4.a and III: the MS-DRG budget-neutrality factors"),
+    ("https://www.federalregister.gov/d/2026-19946", "FY2027 IPPS correction notice", "item 17: the corrected operating budget-neutrality factors"),
     ("https://data.cms.gov/sites/default/files/2026-04/d9525c59-002b-45b3-af22-c81061a62dcd/mup_inp_ry26_p04_v10_dy24_prv.csv",
      "Medicare Inpatient Hospitals by Provider, CY2024", "each hospital's total discharges"),
 ]
 HOSPITALS_JSON = "/data/hospitals.json"
+BASE_NOTE = (" Base payment is on CMS's transfer-adjusted cases, net of its budget-neutrality cut, and before IME, DSH, "
+             "outliers and other add-ons: an estimate, not a payment forecast. Sole community and Medicare-dependent hospitals can "
+             "be paid on their own hospital-specific rates, and hospitals with a reduced update are priced at the full one.")
+MARYLAND_NOTE = (" Maryland hospitals are not paid under the IPPS (CMS's AHEAD model sets their payment), so they show no "
+                 "base-payment figure.")
 NO_DATA = "n/a"  # the site's own "no data" mark (table.js)
 MINUS = "−"
 DISCLAIMER = ("Not billing, legal or medical advice; not affiliated with CMS. Dollar figures are base-payment "
@@ -65,16 +72,16 @@ def round4(x):
     return js_round(x * 1e4) / 1e4
 
 
-def delta(a, b, d=4):
-    return (js_round(b * 10 ** d) - js_round(a * 10 ** d)) / 10 ** d
-
-
 def ratio(a, b, d=4):
     return js_round(b * 10 ** d) / js_round(a * 10 ** d) - 1
 
 
+def cents(x):
+    return js_round(x * 100) / 100
+
+
 def printed_rate(r):
-    return js_round(r * 100) / 100 if r else None
+    return cents(r) if r else None
 
 
 def cmi(v):
@@ -124,12 +131,18 @@ def headline(h):
     if not (a and b):  # report.js: no CMS figure at all
         return [NO_DATA] * 4
     cells = [cmi(a), cmi(b), pct(ratio(a, b))]
-    rate, cases = printed_rate(h.get("rate")), h.get("bills")
-    if rate and cases:
-        cells.append(total_say(round4(delta(a, b)) * cases * rate))
-    else:
-        cells.append(NO_DATA)
+    amount = stake(h)
+    cells.append(NO_DATA if amount is None else total_say(amount))
     return cells
+
+
+def stake(h):
+    """money.js stake: transfer-adjusted CMI x cases x rate under each table, the FY2026 side at the rate without
+    CMS's budget-neutrality factors (rate0), each factor as printed. None without every factor (Maryland)."""
+    if not all(h.get(k) for k in ("ta43", "ta44", "cas43", "cas44", "rate", "rate0")):
+        return None
+    side = lambda cmi, cases, rate: round4(cmi) * cents(cases) * printed_rate(rate)  # noqa: E731
+    return side(h["ta44"], h["cas44"], h["rate"]) - side(h["ta43"], h["cas43"], h["rate0"])
 
 
 COLUMNS = [
@@ -250,6 +263,7 @@ def page(title, desc, canonical, body, ld):
 def state_page(code, rows):
     name = state_name(code)
     n = len(rows)
+    not_ipps = all("md" in (h.get("pay") or []) for h in rows)   # build.py's pay codes: a state paid outside the IPPS
     h1 = f"{name}: {SUBJECT}, hospital by hospital"
     thead = "".join(f'<th scope="col" class="{c}">{esc(t)}</th>' for t, c in COLUMNS)
     trs = []
@@ -261,8 +275,8 @@ def state_page(code, rows):
         tds += [f'<td class="{c}">{esc(v)}</td>' for v, (_, c) in zip(cells, COLUMNS[3:])]
         trs.append("<tr>" + "".join(tds) + "</tr>")
     body = f"""  <h1 class="hosp">{esc(h1)}</h1>
-  <p class="dek">For each hospital in {esc(name)}, how much CMS's new FY2027 MS-DRG version moves its case mix index when the same FY2025 Medicare claims are priced under both years' tables, and what that is worth in base payment.</p>
-  <p class="dek">Data: CMS {esc(SOURCE_NAME)}, FY2025 claims. A hospital with no figure in that file shows {NO_DATA}. Base payment is before IME, DSH, outliers and other add-ons: an estimate, not a payment forecast.</p>
+  <p class="dek">For each hospital in {esc(name)}, how much CMS's new FY2027 MS-DRG version moves its case mix index when the same FY2025 Medicare claims are priced under both years' tables{"" if not_ipps else ", and what that is worth in base payment"}.</p>
+  <p class="dek">Data: CMS {esc(SOURCE_NAME)}, FY2025 claims. A hospital with no figure in that file shows {NO_DATA}.{MARYLAND_NOTE if not_ipps else BASE_NOTE}</p>
   <p class="dek"><a href="/">Interactive view</a> · <a href="/state">All states</a></p>
   <div class="tscroll table-wrap" role="region" aria-label="Hospitals in {esc(name)}" tabindex="0">
     <table class="dt">
@@ -275,7 +289,8 @@ def state_page(code, rows):
   </div>
   <p class="quiet"><a href="/state">All states</a></p>"""
     url = SITE_URL + state_path(code)
-    desc = f"Case mix index change from CMS's FY2027 MS-DRG update for all {n} hospitals in {name}, with base payment at stake."
+    stake_words = "" if not_ipps else ", with base payment at stake"
+    desc = f"Case mix index change from CMS's FY2027 MS-DRG update for all {n} hospitals in {name}{stake_words}."
     ld = dataset(f"{name} hospitals: {DATA_YEAR} MS-DRG reset, case mix index change", desc, url)
     return page(f"{h1} | {SITE_NAME}", desc, url, body, ld)
 

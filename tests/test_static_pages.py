@@ -3,6 +3,7 @@ import json
 import pathlib
 import re
 import sys
+import subprocess
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
@@ -164,9 +165,9 @@ def test_skips_hospitals_with_no_state():
 
 # headline values for three real hospitals, derived with site/js/fmt.js + money.js (cmi, pct(ratio), totalSay(stake))
 @pytest.mark.parametrize("ccn,expected", [
-    ("010001", ["1.8522", "1.8481", "−0.22%", "about −$120,000"]),
-    ("220071", ["2.7548", "2.7713", "+0.60%", "about $2.2 million"]),
-    ("370100", ["0.9630", "0.9523", "−1.11%", "about −$11,000"]),
+    ("010001", ["1.8522", "1.8481", "−0.22%", "about −$130,000"]),
+    ("220071", ["2.7548", "2.7713", "+0.60%", "about $2 million"]),
+    ("370100", ["0.9630", "0.9523", "−1.11%", "about −$12,000"]),
 ])
 def test_headline_matches_report_js(ccn, expected):
     h = next(h for h in sp.load_hospitals() if h["ccn"] == ccn)
@@ -176,7 +177,7 @@ def test_headline_matches_report_js(ccn, expected):
 def test_formatters_round_halves_up_like_js():
     assert sp.usd(2.5e6) == "$2.5 million" and sp.usd(2e6) == "$2 million" and sp.usd(305) == "$310"
     assert sp.total_say(0) == "$0" and sp.total_say(-49.9) == "under $50"
-    assert sp.pct(-0.00001) == "0.00%" and sp.delta(1.00005, 1.00015) == 0.0001 + 0.0
+    assert sp.pct(-0.00001) == "0.00%"
 
 
 # the committed output matches the committed data, and every llms.txt link resolves in site/
@@ -229,3 +230,15 @@ def test_every_footer_carries_the_disclaimer():
     for f in pages:
         assert sp.DISCLAIMER in f.read_text(encoding="utf-8"), f"{f} footer is missing the disclaimer"
     assert sp.DISCLAIMER in (SITE / "llms.txt").read_text(encoding="utf-8")
+
+
+def test_stake_matches_money_js_for_every_hospital():
+    """static_pages.stake mirrors site/js/money.js stake: same factors, same rounding, for every hospital."""
+    out = subprocess.run(["node", str(pathlib.Path(__file__).parent / "stake_check.mjs")], check=True, capture_output=True, text=True)
+    js = json.loads(out.stdout)
+    hs = sp.load_hospitals()
+    assert len(hs) == len(js) > 3000
+    for h in hs:
+        mine, theirs = sp.stake(h), js[h["ccn"]]
+        assert (mine is None) == (theirs is None), h["ccn"]
+        assert mine is None or abs(mine - theirs) < 1e-6, h["ccn"]

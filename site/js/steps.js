@@ -5,6 +5,7 @@
 import { esc, int, fix, pct, pts, usd0, delta } from "./fmt.js";
 import { nationalMix } from "./report.js";
 import { noDetail, moved } from "./parts.js";
+import { noRateWhy } from "./money.js";
 
 function table(fams, limitRows, perCase) {
   let n = 0, body = "";
@@ -32,9 +33,9 @@ function hospital(r) {
   if (!fams.length) return title + `<p class="note">No severity families in this hospital's public-file mix.</p>`;
   const lead = perCase
     ? `${esc(fams[0].name)}: the ${s0.name} is worth about ${usd0(s0.usd27)} per case here, ${moved(delta(s0.usd26, s0.usd27, 0), usd0(s0.usd26))}.`
-    : "No base rate on file for this hospital, so steps are in weight.";
+    : `${noRateWhy(r)}, so steps are in weight.`;
   return `${title}<p class="note">${lead}</p>${table(fams, 6, perCase)}
-    <p class="steps-foot"><span>A step is the weight between two severity levels${perCase ? ", at this hospital's base rate" : ""}.</span><a href="#s-ladders">${fams.length === 1 ? "See it as a ladder" : "See them as ladders"}</a></p>`;
+    <p class="steps-foot"><span>A step is the weight between two severity levels${perCase ? ", with both tables at this hospital's FY2027 base rate" : ""}.</span><a href="#s-ladders">${fams.length === 1 ? "See it as a ladder" : "See them as ladders"}</a></p>`;
 }
 
 /** Section render for #steps (see the contract in app.js). */

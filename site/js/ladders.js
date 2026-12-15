@@ -6,6 +6,7 @@
 import { esc, int, money } from "./fmt.js";
 import { nationalMix } from "./report.js";
 import { noDetail, ladderGrid } from "./parts.js";
+import { noRateWhy } from "./money.js";
 
 const SCALE = "Each rung is a DRG's FY2027 weight and the gap between two rungs is the step, drawn to scale: what documenting the MCC or CC adds to a case's weight.";
 
@@ -28,8 +29,8 @@ function hospital(r) {
   const counts = "Case counts are its CY2024 Medicare discharges in CMS's public file, which leaves out DRGs with 10 or fewer (marked ≤10); families are in order of those counts.";
   if (!fams.length) return head(title) + `<p class="note">CMS's public file shows none of this hospital's severity families. It lists only DRGs with 11 or more discharges.</p>`;
   const dek = perCase
-    ? `${SCALE} Dollars are the step at this hospital's base rate of ${money(r.rate)} per unit of weight. ${counts}`
-    : `${SCALE} CMS lists no base rate for this hospital, so steps are in weight. ${counts}`;
+    ? `${SCALE} Dollars are the step at this hospital's FY2027 base rate of ${money(r.rate)} per unit of weight, under both tables, so a step's move is the weight change alone; the headline's dollars also count CMS's budget-neutrality cut. ${counts}`
+    : `${SCALE} ${noRateWhy(r)}, so steps are in weight. ${counts}`;
   return head(title, dek) + ladderGrid(fams, (fa) => ({ perCase, publicFile: true, sub: `${int(fa.total)} cases here` }), REST);
 }
 

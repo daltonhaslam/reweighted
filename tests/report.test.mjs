@@ -23,11 +23,14 @@ test("Choctaw 370100: CMS's figure, dollars and factor", async () => {
   assert.equal(`${fix(r.cms.cmi26, 4)} → ${fix(r.cms.cmi27, 4)}`, "0.9630 → 0.9523");
   assert.equal(r.cms.cases, 147);
   assert.equal(r.cms.factor.toFixed(4), "1.0112");
-  assert.equal(usd(r.cms.dollars), "$11,000");
+  assert.equal(usd(r.cms.dollars), "$12,000");
   assert.ok(r.cms.dollars < 0);
-  const cap = dollarCaption(r.cms.points, r.cms.cases, r.cms.rate, "a year");
-  assert.equal(cap.head, "About $11,000 a year less");
-  assert.equal(cap.say, "about $11,000 a year less");
+  const cap = dollarCaption(r, "a year");
+  assert.equal(cap.head, "About $12,000 a year less");
+  assert.equal(cap.say, "about $12,000 a year less");
+  // transfer-adjusted CMI x cases x rate each side, the FY2026 side at the rate without the budget-neutrality factors
+  assert.ok(cap.math.includes("0.9520 × 146.58 transfer-adjusted cases × $6,881.35 = $960,252"), cap.math);
+  assert.ok(cap.math.includes("0.9627 × 146.58 transfer-adjusted cases × $6,891.89 = $972,532"), cap.math);
   assert.equal(cap.amount, r.cms.dollars, "the headline's caption and cms.dollars are one product");
 });
 
@@ -45,8 +48,8 @@ test("MGH 220071: CMS's figure, dollars, factor and last October", async () => {
   assert.equal(`${fix(r.cms.cmi26, 4)} → ${fix(r.cms.cmi27, 4)}`, "2.7548 → 2.7713");
   assert.equal(int(r.cms.cases), "15,180");
   assert.equal(r.cms.factor.toFixed(4), "0.9940");
-  assert.equal(usd(r.cms.dollars), "$2.2 million");
-  assert.equal(dollarCaption(r.cms.points, r.cms.cases, r.cms.rate).head, "About $2.2 million more");
+  assert.equal(usd(r.cms.dollars), "$2 million");
+  assert.equal(dollarCaption(r).head, "About $2 million more");
   assert.equal(pct(r.lastReset.pct), "+0.13%");
 });
 
@@ -129,6 +132,28 @@ test("national: hospitals lower, median, rural and urban", () => {
   assert.equal(`${int(N.urban.fell)} of ${int(N.urban.n)}`, "1,737 of 2,404");
   assert.equal(pct(N.urban.median), "−0.25%");
   assert.ok(N.dollarsDown < 0 && N.dollarsUp > 0);
+  assert.equal(`${usd(N.dollarsDown)} / ${usd(N.dollarsUp)}`, "$180 million / $140 million");
+  assert.equal(`${N.paidLess} / ${N.paidMore}`, "2344 / 688");
+});
+
+test("Maryland: CMI figure, no IPPS dollars, out of the national totals", async () => {
+  const r = await R.hospital("210002");
+  assert.notEqual(r.cms, null);
+  assert.equal(r.cms.dollars, null);
+  assert.deepEqual(r.pay, ["md"]);
+  const md = R.hospitals.filter((h) => h.ccn.startsWith("21"));
+  assert.ok(md.length === 44 && md.every((h) => h.rate === null));
+  assert.equal(R.national.paidLess + R.national.paidMore, 3075 - 43);   // every non-Maryland hospital with a CMS figure
+});
+
+test("Alaska 020001: one capital COLA, so CMS's rate to the cent", async () => {
+  assert.equal(money((await R.hospital("020001")).rate), "$8,733.60");
+});
+
+test("Norton 180088: the percent rises, the dollars fall (transfer-adjusted, net of the cut)", async () => {
+  const r = await R.hospital("180088");
+  assert.ok(r.cms.points > 0 && r.cms.dollars < 0);
+  assert.equal(usd(r.cms.dollars), "$200,000");
 });
 
 test("last year: 2,233 of 3,103 lower", () => {

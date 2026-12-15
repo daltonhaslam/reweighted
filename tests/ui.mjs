@@ -225,7 +225,7 @@ await check("Choctaw first screen 1280x720: headline, movers and steps all fit",
   const { page } = await open("/?h=370100", { viewport: MEET });
   const bottoms = await firstScreen(page, MEET.height);
   const a = await text(page, "#answer");
-  for (const s of ["−1.11%", "0.9630", "0.9523", "1.0112", "about $11,000"]) assert(a.includes(s), `#answer lacks "${s}"`);
+  for (const s of ["−1.11%", "0.9630", "0.9523", "1.0112", "about $12,000"]) assert(a.includes(s), `#answer lacks "${s}"`);
   assert(/grouper changes/.test(a), "#answer does not say CMS's figure includes grouper changes");
   // the last row's value column is the billed change, labeled so; the reset sits on its own line under it
   const billed = await page.locator("#answer .row", { hasText: "Billed CMI" }).evaluate((r) =>
@@ -237,16 +237,51 @@ await check("Choctaw first screen 1280x720: headline, movers and steps all fit",
   assert((await text(page, "#s-movers h2")).includes("Which DRGs moved it"), "#s-movers heading");
   assert(await page.locator("#s-movers table").count() >= 1, "#s-movers has no table");
   await page.locator("#answer [aria-controls]").first().click();
-  assert((await text(page, "#answer")).includes("× 147 cases × $6,881.35"), "the dollar arithmetic does not open");
+  assert((await text(page, "#answer")).includes("0.9520 × 146.58 transfer-adjusted cases × $6,881.35"), "the dollar arithmetic does not open");
   assert((await text(page, "#a-arith")).includes(BASIS), "the dollar arithmetic does not say what the figure leaves out");
   await noJunk(page);
   return "bottoms " + bottoms.join(", ");
 });
 
+await check("Maryland 210002: CMS's percent, no IPPS dollars, the reason one click away", async () => {
+  const { page } = await open("/?h=210002", { viewport: MEET });
+  const a = await text(page, "#answer");
+  assert(a.includes("not paid under the IPPS") && !/about \$/.test(a), "#answer: " + a);
+  await page.locator("#answer [aria-controls]").first().click();
+  assert((await text(page, "#a-arith")).includes("AHEAD"), "the why does not open");
+  await noJunk(page);
+  return "no dollars, reason shown";
+});
+
+await check("Norton 180088: percent up, dollars down, and the arithmetic says why", async () => {
+  const { page } = await open("/?h=180088", { viewport: MEET });
+  assert((await text(page, "#answer")).includes("a year less"), "#answer lacks a year less");
+  await page.locator("#answer [aria-controls]").first().click();
+  assert((await text(page, "#a-arith")).includes("do not move the way the percent above does"), "no opposite-direction note");
+  return "explained";
+});
+
+await check("100002: percent prints 0.00%, dollars do not, and the arithmetic says why", async () => {
+  const { page } = await open("/?h=100002", { viewport: MEET });
+  assert((await text(page, "#answer")).includes("0.00%"), "#answer lacks 0.00%");
+  await page.locator("#answer [aria-controls]").first().click();
+  assert((await text(page, "#a-arith")).includes("do not move the way the percent above does"), "no note for a 0.00% figure");
+  return "explained";
+});
+
+await check("Maryland 210002: steps and ladders give Maryland's reason, not a missing rate", async () => {
+  const { page } = await open("/?h=210002", { viewport: MEET });
+  for (const s of ["#steps", "#s-ladders"]) {
+    const t = await text(page, s);
+    assert(!/no base rate/i.test(t), `${s} says no base rate`);
+  }
+  return "reason given";
+});
+
 await check("MGH first screen 1280x720: the three panels fit", async () => {
   const { page } = await open("/?h=220071", { viewport: MEET });
   const bottoms = await firstScreen(page, MEET.height);
-  assert((await text(page, "#answer")).includes("about $2.2 million"), "#answer lacks about $2.2 million");
+  assert((await text(page, "#answer")).includes("about $2 million"), "#answer lacks about $2 million");
   assert((await text(page, "#answer")).includes("+0.60%"), "#answer lacks +0.60%");
   await noJunk(page);
   return "bottoms " + bottoms.join(", ");
@@ -836,11 +871,11 @@ await check("Country 370100: exactly one magenta circle, on Choctaw's dot; the s
   return t.side.split("\n")[0];
 });
 
-await check("Country side: rural 617 of 671, urban 1,737 of 2,404; \"$180 million\" and \"$170 million\"", async () => {
+await check("Country side: rural 617 of 671, urban 1,737 of 2,404; \"$180 million\" and \"$140 million\"", async () => {
   for (const url of ["/", "/?h=220071"]) {
     const { page } = await open(url);
     const t = await readCty(page);
-    for (const s of ["617 of 671", "1,737 of 2,404", "2,354 of 3,075", "about $180 million a year less", "about $170 million a year more",
+    for (const s of ["617 of 671", "1,737 of 2,404", "2,354 of 3,075", "about $180 million a year less", "about $140 million a year more", "2,344 hospitals", "688", "Maryland",
       BASIS, "2,233 of 3,103", "2,875 hospitals with 100 or more Medicare cases"]) has([t.side], s, `#cty-side (${url})`);
     assert(!/\blose\b|\bgain\b/.test(t.side), `#cty-side (${url}) reads as realized loss or gain`);
     const rows = await page.locator("#cty-side tbody tr").evaluateAll((trs) => trs.map((tr) => [...tr.cells].map((c) => c.innerText.trim())));
@@ -1395,7 +1430,7 @@ await check("Sources: #sources links every file the pipeline downloads and state
   }
   const t = (await text(page, "#sources")).replace(/\s+/g, " ");
   for (const s of ["FY2027 IPPS final rule", "Table 5", "impact file", "Medicare Inpatient Hospitals by Provider and Service",
-    "depends on the conditions documented and coded", "base payment before IME, DSH, outliers and other add-ons, and before transfer adjustments",
+    "depends on the conditions documented and coded", "base payment before IME, DSH, outliers and other add-ons: an estimate", "at that rate without CMS's MS-DRG budget-neutrality factors", "Maryland's hospitals are not paid under the IPPS", "does not by itself hold payment level",
     "an estimate, not a payment forecast"]) {
     assert(t.includes(s), `#sources lacks "${s}"`);
   }

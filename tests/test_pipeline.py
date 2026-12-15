@@ -222,3 +222,54 @@ def test_tilt_stats_both_years():
 def test_tilt_median_even_count_is_the_mean_of_the_middle_two():
     pairs = [(1.0, 0.9, 200), (1.5, 1.47, 200), (2.0, 2.04, 200), (2.5, 2.75, 200)]   # changes -10%, -2%, +2%, +10%
     assert build.tilt_stats(pairs)["median"] == 0.0
+
+
+def test_alaska_hawaii_rate_applies_capital_cola_once(hospitals):
+    """The impact file's GAF already includes the capital COLA (tie-out 2026-12-14, F3): 020001 is $8,733.60."""
+    h = next(x for x in hospitals if x["ccn"] == "020001")
+    assert h["rate"] == 8733.60
+    imp = cms.impact(cms.one("impact_fy2027/*.xlsx"), "CN", build.IMPACT_COLUMNS)
+    rates = cms.table1(cms.one("t1_fy2027/*CN Tables 1A - 1E.txt"))
+    for ccn, rec in imp.items():
+        if ccn[:2] in ("02", "12"):
+            wi, gaf = float(rec["FY 2027 Wage Index"]), float(rec["GAF"])
+            t = "hi" if wi > 1 else "lo"
+            want = rates["labor_" + t] * wi + rates["nonlabor_" + t] * float(rec["Cost of Living Adjustment"]) + rates["capital"] * gaf
+            assert abs(build.base_rates(rec, rates)[0] - want) < 1e-9, ccn
+
+
+def test_maryland_has_no_ipps_dollars(hospitals):
+    md = [h for h in hospitals if h["ccn"].startswith("21")]
+    assert len(md) == 44
+    assert all(h["rate"] is None and h["rate0"] is None and h["pay"] == ["md"] for h in md)
+    assert sum(1 for h in md if h["cmi43"] and h["bills"]) == 43   # CMI figures stay
+
+
+def test_every_hospital_has_a_name(hospitals):
+    assert not [h["ccn"] for h in hospitals if not h["name"] or h["name"].startswith("Provider ")]
+
+
+def test_rate_without_budget_neutrality(hospitals):
+    """rate0 backs CMS's MS-DRG budget-neutrality factors out of the rate, between the operating and capital factors."""
+    lo, hi = 1 / build.BN_CAPITAL, 1 / build.BN_OPERATING
+    lo, hi = min(lo, hi), max(lo, hi)
+    for h in hospitals:
+        if h["rate"]:
+            assert lo - 2e-6 < h["rate0"] / h["rate"] < hi + 2e-6, h["ccn"]
+
+
+def test_budget_neutral_dollars_net_near_zero(hospitals):
+    """With transfer-adjusted cases and the budget-neutrality factors, the national net is small next to the moves:
+    CMS sized the factors to hold payment level (the remainder is mostly the cap policy)."""
+    amounts = [round(h["ta44"], 4) * h["cas44"] * h["rate"] - round(h["ta43"], 4) * h["cas43"] * h["rate0"]
+               for h in hospitals if h["rate"] and h["cas43"] and h["cas44"] and h["ta43"] and h["ta44"]]
+    assert len(amounts) > 3000
+    net, gross = math.fsum(amounts), math.fsum(abs(a) for a in amounts)
+    assert abs(net) < 0.15 * gross
+
+
+def test_sources_text_states_the_factors_the_build_uses():
+    """index.html prints CMS's budget-neutrality factors; a later correction must change both or fail here."""
+    text = (ROOT / "site" / "index.html").read_text()
+    assert "0.998746 and 0.999730 operating" in text and "0.9984 capital" in text
+    assert build.BN_OPERATING == 0.998746 * 0.999730 and build.BN_CAPITAL == 0.9984

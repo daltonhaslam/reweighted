@@ -1,7 +1,7 @@
 // The headline panel (#answer): the hospital's CMS figure, what it is worth, the restatement factor and a
 // sentence to copy; or, with no hospital chosen, the national figure. Ported from r2.js meeting() / meetingNational().
 import { esc, int, fix, cmi, pct, pts, usd, delta, place, placeLine } from "./fmt.js";
-import { dollarCaption } from "./money.js";
+import { dollarCaption, payNotes, OPPOSITE, FLOOR } from "./money.js";
 import { national } from "./report.js";
 
 const COPY = "Copy the sentence";
@@ -38,7 +38,7 @@ function nationalHead() {
     <div class="rows">
       <div class="row"><span class="k">Last October's reset left lower</span><span class="v">${int(LY.fell)} of ${int(LY.n)}</span></div>
       <div class="row"><span class="k">National CMI, FY2026 table to FY2027 table</span><span class="v">${cmi(N.cmi26)} to ${cmi(N.cmi27)}</span></div>
-      <div class="row stack"><span class="k">Base payment, hospitals that fell; hospitals that rose</span><span class="v">${usd(N.dollarsDown)} less; ${usd(N.dollarsUp)} more</span></div>
+      <div class="row stack"><span class="k">Base payment, ${int(N.paidLess)} hospitals paid less; ${int(N.paidMore)} paid more</span><span class="v">${usd(N.dollarsDown)} less; ${usd(N.dollarsUp)} more</span></div>
     </div>
     <p class="prompt">Find a hospital in the search above to fill this screen with its own numbers, or start with <a data-go data-ccn="370100" href="?h=370100">Choctaw Memorial Hospital</a> or <a data-go data-ccn="220071" href="?h=220071">Massachusetts General Hospital</a>.</p>`;
 }
@@ -46,12 +46,16 @@ function nationalHead() {
 function withFigure(r) {
   const c = r.cms, b = r.billed, lr = r.lastReset;
   // c.dollars and the caption are one product (money.stake); the caption adds the words and the arithmetic
-  const cap = c.dollars !== null ? dollarCaption(c.points, c.cases, c.rate, "a year") : null;
-  const money = cap
-    ? `<div class="row"><span class="k">Base payment <button type="button" class="linkbtn" data-toggle data-closed="how" data-open="hide" aria-expanded="false" aria-controls="a-arith">how</button></span>
-        <span class="v">${cap.say}</span>
-        <p class="x" id="a-arith" hidden>${cap.math} a year, on the FY2025 case count. ${cap.basis}</p></div>`
-    : `<div class="row"><span class="k">Base payment</span><span class="v">no base rate on file</span></div>`;
+  const cap = c.dollars !== null ? dollarCaption(r, "a year") : null;
+  const notes = payNotes(r.pay);
+  if (cap && Math.abs(cap.amount) >= FLOOR && Math.sign(cap.amount) !== Math.sign(c.points)) notes.unshift(OPPOSITE);   // includes a 0.00% figure
+  // with dollars, "how" opens the arithmetic and the notes; without, "why" opens the notes (Maryland's reason)
+  const body = cap ? `${cap.math} a year, on CMS's transfer-adjusted FY2025 cases. ${[cap.basis, ...notes].join(" ")}` : notes.join(" ");
+  const toggle = cap ? "how" : notes.length ? "why" : "";
+  const value = cap ? cap.say : r.pay && r.pay.includes("md") ? "not paid under the IPPS" : "no base rate on file";
+  const money = `<div class="row"><span class="k">Base payment${toggle ? ` <button type="button" class="linkbtn" data-toggle data-closed="${toggle}" data-open="hide" aria-expanded="false" aria-controls="a-arith">${toggle}</button>` : ""}</span>
+        <span class="v">${value}</span>${toggle ? `
+        <p class="x" id="a-arith" hidden>${body}</p>` : ""}</div>`;
   return `<p class="fig mine">${pct(c.pct)}</p>
     <p class="fig-say">in case mix index from the FY2027 MS-DRG update, new weights and grouper changes together. CMS priced the same ${int(c.cases)} FY2025 Medicare claims under both years' MS-DRG versions: CMI ${cmi(c.cmi26)} to ${cmi(c.cmi27)}.</p>
     <div class="rows">
