@@ -291,7 +291,7 @@ function sidePanel(r) {
     <p>Last October did the same: ${int(LY.fell)} of ${int(LY.n)} hospitals (${share(LY.fell / LY.n)}) came out lower, with the line crossing zero near CMI ${fix(LY.pivot, 2)}.</p>
     <div class="tscroll"><table class="tbl split"><thead><tr><th scope="col" class="l">Hospitals</th><th scope="col">Came out lower</th><th scope="col">Median</th></tr></thead>
       <tbody>${row("All", N.all)}${row("Rural", N.rural)}${row("Urban", N.urban)}</tbody></table></div>
-    <p>Priced as each hospital's change in CMI points × its FY2025 case count × its base rate, the hospitals that came out lower would be paid about ${usd(N.dollarsDown)} a year less between them, and those that came out higher about ${usd(N.dollarsUp)} a year more. ${BASIS} The reset moves money between hospitals more than it changes the total.</p>`;
+    <p>Priced as CMS pays, on each hospital's transfer-adjusted FY2025 cases and base rate, with the FY2026 side at the rate before CMS's budget-neutrality cut, ${int(N.paidLess)} hospitals would be paid about ${usd(N.dollarsDown)} a year less between them and ${int(N.paidMore)} about ${usd(N.dollarsUp)} a year more. ${BASIS} Maryland, paid outside the IPPS, is left out. CMS sets its cut on total payment (IME, DSH, outliers and the rest), so on base payment alone the reset nets slightly negative. It moves money between hospitals more than it changes the total.</p>`;
 }
 
 /** Section render for #country (see the contract in app.js). */

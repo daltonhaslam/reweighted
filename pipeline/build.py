@@ -42,8 +42,25 @@ SPINE_V43 = [c for c in POOLS_V44["spinal-fusion"] if c < "523"]  # the family b
 # Hypertensive encephalopathy DRGs deleted in v43; CMS moved them, tier for tier, into 070-072.
 SUCCESSOR = {"077": "070", "078": "071", "079": "072"}
 # Impact-file columns the build reads; a rename in a future file fails loudly in cms.impact().
-IMPACT_COLUMNS = ["Name", "Bills", "CMIV43", "CMIV44", "TACMIV43", "TACMIV44", "FY 2027 Wage Index", "GAF",
-                  "Cost of Living Adjustment", "Capital Cost of Living Adjustment", "Beds", "Provider Type", "URGEO", "Region"]
+IMPACT_COLUMNS = ["Name", "Bills", "CMIV43", "CMIV44", "TACMIV43", "TACMIV44", "CASETA43", "CASETA44",
+                  "FY 2027 Wage Index", "GAF", "Cost of Living Adjustment", "Beds", "Provider Type", "URGEO", "Region",
+                  "MDH Flag", "Proxy Quality Reduction", "Proxy EHR Reduction"]
+
+# The MS-DRG reclassification and recalibration budget-neutrality factors CMS built into the FY 2027 rates. Weight
+# renormalization alone does not hold payment level (FY 2027 final rule, Addendum II.A.4.a), so the FY 2026 side of
+# every dollar figure is priced at the rate without them. Operating: 0.998746 before the cap x 0.999730 for the
+# 10-percent cap (correction notice 2026-19946, item 17). Capital: 0.9984 (0.9987 x 0.9997, 91 FR 50393-94; the
+# correction notice, item 23, keeps it).
+BN_OPERATING = 0.998746 * 0.999730
+BN_CAPITAL = 0.9984
+MARYLAND = "21"              # CCN state code. Maryland hospitals are not paid under the IPPS (AHEAD model).
+SCH_TYPES = {"16", "17", "21", "22"}   # impact-file provider types paid as sole community hospitals
+# Three impact-file rows carry no name and no public-file row: CMS Hospital Enrollments (data.cms.gov, 2026-12 release).
+NAME_FILL = {
+    "090012": {"name": "Cedar Hill Regional Medical Center", "city": "Washington", "state": "DC"},
+    "420117": {"name": "MUSC Health Black River Medical Center", "city": "Cades", "state": "SC"},
+    "670330": {"name": "Amarillo North Texas Emergency Center", "city": "Amarillo", "state": "TX"},
+}
 
 
 # Severity tiers, read from the end of an MS-DRG title. M: with MCC, C: with CC, N: without CC/MCC,
@@ -194,14 +211,29 @@ def mix_summary(mix, drgs):
             "est_share": est / w26, "dropped": sum(mix.values()) - cases}
 
 
-def base_rate(rec, rates):
-    """Wage-adjusted FY 2027 federal rate per unit of weight: operating + capital, before add-ons."""
+def base_rates(rec, rates):
+    """Wage-adjusted federal rate per unit of weight, operating + capital, before add-ons: (FY 2027 rate, the same
+    rate without the MS-DRG budget-neutrality factors). (None, None) where the file has no index.
+    The operating COLA (Alaska, Hawaii) scales the nonlabor share; the GAF already includes the capital COLA."""
     wi, gaf, cola = num(rec.get("FY 2027 Wage Index")), num(rec.get("GAF")), num(rec.get("Cost of Living Adjustment")) or 1.0
-    capital_cola = num(rec.get("Capital Cost of Living Adjustment")) or 1.0   # Alaska and Hawaii
     if not wi or not gaf:
-        return None
+        return None, None
     tier = "hi" if wi > 1 else "lo"
-    return rates["labor_" + tier] * wi + rates["nonlabor_" + tier] * cola + rates["capital"] * gaf * capital_cola
+    op = rates["labor_" + tier] * wi + rates["nonlabor_" + tier] * cola
+    cap = rates["capital"] * gaf
+    return op + cap, op / BN_OPERATING + cap / BN_CAPITAL
+
+
+def pay_notes(ccn, rec):
+    """How CMS's payment may differ from the federal-rate dollar figure: md (not paid under the IPPS, so no dollar
+    figure), sch / mdh (paid partly or wholly on a hospital-specific rate), reduced (quality-reporting or EHR
+    reduction to the update). None if none. The one place these rules live; the site reads the codes."""
+    if ccn.startswith(MARYLAND):
+        return ["md"]
+    out = [k for k, hit in (("sch", cms.clean(rec.get("Provider Type")) in SCH_TYPES),
+                            ("mdh", cms.clean(rec.get("MDH Flag")) == "Y"),
+                            ("reduced", 1 in (num(rec.get("Proxy Quality Reduction")), num(rec.get("Proxy EHR Reduction"))))) if hit]
+    return out or None
 
 
 def r(x, n=4):
@@ -244,24 +276,31 @@ def main():
     prefix_state = {k: v.pop() for k, v in seen_states.items() if len(v) == 1}
 
     cols = ["ccn", "name", "city", "st", "bills", "cmi43", "cmi44", "ta43", "ta44", "billed24", "billed25",
-            "tot24", "vis24", "p26", "p27", "pg26", "pg27", "anchor", "est", "rate", "beds", "ptype", "urban"]
+            "tot24", "vis24", "p26", "p27", "pg26", "pg27", "anchor", "est", "rate", "beds", "ptype", "urban",
+            "cas43", "cas44", "rate0", "pay"]
     hospitals = []
     for ccn in sorted(set(imp27) | set(s["mix"])):
         i27, i26 = imp27.get(ccn, {}), imp26.get(ccn, {})
         who = s["tot"].get(ccn) or {}
         name = who.get("name") or (s["who"].get(ccn) or ("",))[0] or cms.tidy_name(cms.clean(i27.get("Name")))
-        name = name or "Provider %s" % ccn   # three impact-file rows carry no name
+        fill = NAME_FILL.get(ccn, {})
+        name = name or fill.get("name")
+        if not name:
+            raise ValueError("no name for %s: add it to NAME_FILL" % ccn)
+        pay = pay_notes(ccn, i27)
         m = mix_summary(s["mix"].get(ccn, {}), drgs)
         bills = num(i27.get("Bills"))
+        rate, rate0 = base_rates(i27, s["rates"]) if i27 and "md" not in (pay or []) else (None, None)
         hospitals.append([
-            ccn, name, who.get("city") or "", who.get("state") or prefix_state.get(ccn[:2], "PR" if num(i27.get("Region")) == 40 else ""),
+            ccn, name, who.get("city") or fill.get("city", ""), who.get("state") or fill.get("state") or prefix_state.get(ccn[:2], "PR" if num(i27.get("Region")) == 40 else ""),
             int(bills) if bills else None,
             num(i27.get("CMIV43")), num(i27.get("CMIV44")), num(i27.get("TACMIV43")), num(i27.get("TACMIV44")),
             num(s["billed24"].get(ccn, (None,))[0]), num(s["billed25"].get(ccn, (None,))[0]),
             who.get("discharges"), m and m["cases"], r(m and m["cmi26"], 5), r(m and m["cmi27"], 5),
             r(m and m["g26"], 4), r(m and m["g27"], 4), num(i26.get("CMIV43")), r(m and m["est_share"], 4),
-            r(base_rate(i27, s["rates"]), 2) if i27 else None, num(i27.get("Beds")), cms.clean(i27.get("Provider Type")) or None,
+            r(rate, 2), num(i27.get("Beds")), cms.clean(i27.get("Provider Type")) or None,
             (cms.clean(i27.get("URGEO")) or None),
+            num(i27.get("CASETA43")), num(i27.get("CASETA44")), r(rate0, 2), pay,
         ])
 
     # National picture on CMS's own FY 2025 claims, grouped both ways.

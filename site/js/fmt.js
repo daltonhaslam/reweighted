@@ -68,8 +68,10 @@ export const pp = (x, d = 2) => Math.abs(x * 100).toFixed(d);
 /** "−0.0073 index points" and "0.12 percentage points": the number and its unit, as every sentence prints them. */
 export const idxPts = (x) => pts(x) + " index points";
 export const pctPts = (x) => pp(x) + " percentage points";
+/** To the cent. */
+export const cents = (x) => Math.round(x * 100) / 100;
 /** A payment rate as it prints, to the cent; null when the hospital has none. */
-export const printedRate = (r) => (r ? Math.round(r * 100) / 100 : null);
+export const printedRate = (r) => (r ? cents(r) : null);
 /** Round to 4 decimals, the precision CMS prints a case-mix index at. */
 export const round4 = (x) => Math.round(x * 1e4) / 1e4;
 /**
